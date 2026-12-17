@@ -1,20 +1,27 @@
-from book import Book
-from ebook import EBook
-from member import Member
+from item import Item
 
-fluent = Book("Fluent Python", "Luciano Ramalho", 2)
-print(fluent.describe())
-fluent.borrow()
-print(fluent.describe())
 
-asha = Member("Asha", 2)
-print(asha.name, "can borrow", asha.max_books, "books")
+class Book(Item):
+    def __init__(self, title, author, copies=1):
+        super().__init__(title, author)
+        self.copies = copies
 
-boring = Book.from_line("Automate the Boring Stuff;Al Sweigart;1")
-print(boring.describe())
+    def borrow(self):
+        if self.copies > 0:
+            self.copies -= 1
+            return True
+        return False
 
-tricks = EBook("Python Tricks", "Dan Bader", 5)
-tricks.borrow()
-tricks.borrow()
-print(tricks.describe())
-print(isinstance(tricks, Book))
+    def give_back(self):
+        self.copies += 1
+
+    def describe(self):
+        return f"{self.title} by {self.author} ({self.copies} available)"
+
+    def loan_days(self):
+        return 14
+
+    @classmethod
+    def from_line(cls, line):
+        title, author, copies = line.split(";")
+        return cls(title, author, int(copies))
